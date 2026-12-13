@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+*{
+    scrollbar-width: thin;
+    scrollbar-color: #4B5563 transparent;
+}

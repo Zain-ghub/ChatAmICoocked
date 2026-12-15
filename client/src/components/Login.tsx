@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { socket } from "../socket";
+import { socket } from "../socket.ts";
 
 type Props = {
   onLogin: (username: string) => void;

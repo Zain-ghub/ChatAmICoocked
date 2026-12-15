@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { socket } from "../socket";
+import { socket } from "../socket.ts";
 import type { Message } from "../types";
 
 type Props = {
@@ -14,7 +14,7 @@ function typingText(users: string[]) {
   if (users.length === 0) return "";
   if (users.length === 1) return `${users[0]} is typing...`;
   if (users.length === 2) return `${users[0]} and ${users[1]} are typing...`;
-  return "Several people are typing...";
+  return "Several people are typing...";  // Might as well
 }
 
 export default function ChatView({
@@ -98,9 +98,9 @@ export default function ChatView({
       socket.emit("typing", { room: roomName, isTyping: true });
     }
 
-    // If there is no keystroke for 2 seconds, we count it as stopped typing
+    // If there is no keystroke for 4 seconds, we count it as stopped typing
     window.clearTimeout(typingTimeout.current);
-    typingTimeout.current = window.setTimeout(stopTyping, 9000);
+    typingTimeout.current = window.setTimeout(stopTyping, 4000);
   }
 
   function handleSend(e: FormEvent) {

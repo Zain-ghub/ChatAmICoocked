@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Login from "./components/Login";
 import Lobby from "./components/Lobby";
 import ChatView from "./components/ChatView";
-import { socket } from "./socket";
+import { socket } from "./socket.ts";
 import type { Message, RoomInfo } from "./types";
 
 type CurrentRoom = {

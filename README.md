@@ -22,18 +22,25 @@ The server and the client talk over WebSockets using socket.io.
 
 ```
 .
-├── src/index.ts        # Express + socket.io server, all state kept in memory
+├── src/
+│   ├── index.ts        # Express app, http server, socket.io setup,
+│   │                   # shared in-memory state (users, rooms) and helpers
+│   └── socket.ts       # registerSocketHandlers: all server-side socket.io events
 ├── package.json        # server dependencies and scripts
 └── client/             # React app (Vite)
     └── src/
         ├── App.tsx             # top-level state and screen switching
-        ├── socket.ts           # shared socket.io client instance
+        ├── socket.ts           # shared socket.io-client connection
         ├── types.ts            # shared data types
         └── components/
             ├── Login.tsx       # username screen
             ├── Lobby.tsx       # room list, create room, online users
             └── ChatView.tsx    # messages, members, typing indicator
 ```
+
+Note: there are two files named `socket.ts`. `src/socket.ts` (server) registers
+the event handlers, while `client/src/socket.ts` creates the single client
+connection used by the whole React app.
 
 ## Getting started
 
@@ -64,40 +71,43 @@ and join with two different usernames.
 
 ## How it works
 
-The server keeps two `Map`s in memory: `users` (socket id → username) and
-`rooms` (room name → members and messages). The client sends events and the
-server broadcasts the resulting updates.
+`src/index.ts` owns the shared state: two `Map`s held in memory, `users`
+(socket id → username) and `rooms` (room name → members and messages), plus
+the broadcast helpers. These are passed to `registerSocketHandlers` in
+`src/socket.ts` through a context object, and that function wires up every
+socket event. The client sends events and the server broadcasts the resulting
+updates.
 
-| Event (client → server) | Purpose                                       |
-| ----------------------- | --------------------------------------------- |
+| Event (client → server) | Purpose                                          |
+| ----------------------- | ------------------------------------------------ |
 | `login`                 | Register a username (acknowledged with ok/error) |
-| `create_room`           | Create a new room                             |
-| `join_room`             | Join a room, returns its message history      |
-| `leave_room`            | Leave a room                                  |
-| `send_message`          | Post a message to a room                      |
-| `typing`                | Start or stop the typing indicator            |
+| `create_room`           | Create a new room                                |
+| `join_room`             | Join a room, returns its history and members     |
+| `leave_room`            | Leave a room                                     |
+| `send_message`          | Post a message to a room                         |
+| `typing`                | Start or stop the typing indicator               |
 
-| Event (server → client) | Purpose                                       |
-| ----------------------- | --------------------------------------------- |
-| `online_users`          | Current list of online usernames              |
-| `room_list`             | All rooms with member counts                  |
-| `room_members`          | Members of a room (sent to that room)         |
-| `new_message`           | A new message (sent to that room)             |
-| `user_typing`           | Someone started or stopped typing             |
+| Event (server → client) | Purpose                                          |
+| ----------------------- | ------------------------------------------------ |
+| `online_users`          | Current list of online usernames                 |
+| `room_list`             | All rooms with member counts                     |
+| `room_members`          | Members of a room (sent to that room)            |
+| `new_message`           | A new message (sent to that room)                |
+| `user_typing`           | Someone started or stopped typing                |
 
 ## Known limitations
 
 - **In-memory storage:** as the task allows, there is no database. Rooms and
   messages are lost when the server restarts.
 - **No authentication:** a username is just a name. Anyone can use any name
-  that is not currently online.
+  that is not currently online, and every room is visible to every user.
 - **No session persistence:** refreshing the page disconnects you, so you log
   in and rejoin your room again.
-- Messages are not paginated, so very long histories would grow without limit.
+- Messages are not paginated, so a very long history would grow without limit.
 
 ## Possible improvements
 
 - Persist the username and last room in `localStorage` to rejoin on refresh
-- Real authentication and a database
+- Real authentication, private rooms and a database for rooms and messages
 - Message length limits and rate limiting
 - Tests for the socket event handlers
